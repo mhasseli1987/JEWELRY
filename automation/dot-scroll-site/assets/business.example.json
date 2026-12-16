@@ -1,0 +1,15 @@
+{
+  "name": "Studio Aurora",
+  "slug": "studio-aurora",
+  "tagline": "Discover our collection",
+  "description": "Explore Studio Aurora through a closer look at our collection.",
+  "headline": ["Studio", "Aurora", "Collection"],
+  "contact_url": "#contact",
+  "links": {},
+  "fps": 25,
+  "cards": [
+    {"title": ["The", "Collection"], "eyebrow": "Discover", "description": "Explore the collection in detail.", "cta": "Explore", "href": "#set"},
+    {"title": ["A closer", "Look"], "eyebrow": "Details", "description": "Take a closer look at the details.", "cta": "View details", "href": "#set"},
+    {"title": ["Discover", "More"], "eyebrow": "Explore", "description": "Find out more about Studio Aurora.", "cta": "Learn more", "href": "#contact"}
+  ]
+}

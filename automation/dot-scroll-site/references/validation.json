@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-05",
+  "scope": "Local skill/scaffold checks; no new cloud resources created",
+  "behavioral_tests": 5,
+  "typecheck": "pass",
+  "production_build": "pass",
+  "sample_frame_count": 40,
+  "desktop": {
+    "samples": 293,
+    "median_ms": 16.7,
+    "p95_ms": 16.8,
+    "over_50ms_fraction": 0.003413,
+    "frame_range": [
+      0,
+      18
+    ],
+    "cache_count": 36,
+    "cache_limit": 36
+  },
+  "mobile_emulation": {
+    "viewport": [
+      390,
+      844
+    ],
+    "samples": 301,
+    "median_ms": 16.7,
+    "p95_ms": 16.8,
+    "over_50ms_fraction": 0,
+    "frame_range": [
+      0,
+      19
+    ],
+    "cache_count": 40,
+    "cache_limit": 40,
+    "horizontal_overflow": false
+  },
+  "limits": "These local measurements are not a guarantee for future frame sets, networks, devices or live deployments. Each generated site requires QA and authenticated provider verification."
+}
