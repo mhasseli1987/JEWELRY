@@ -1,5 +1,5 @@
 import {useEffect, useRef} from 'react';
-import {DURATION, FPS, FRAME_COUNT, frameUrl, loadFrames, type FrameSet} from '../lib/frames';
+import {DURATION, FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {CARDS, HERO_OUT, OUTRO_IN, REMAP, cardAmount, focalAt, holdAmount} from '../lib/timeline';
@@ -10,7 +10,7 @@ import {Outro} from './Outro';
 import {ChapterRail} from './ChapterRail';
 
 /** Frames the preloader waits for before lifting (coarse spread across the film). */
-const READY_AT = FRAME_COUNT;
+const READY_AT = 12;
 
 type Props = {onProgress: (loaded: number) => void};
 
@@ -33,10 +33,10 @@ export function Stage({onProgress}: Props) {
     const set: FrameSet = mobile() ? 'portfolio-mobile' : 'portfolio';
     // The hero frame, then every hold frame, so each landing is sharp first.
     const holds = [0, 2.2, 4.1, 6.1, DURATION].map((s) => Math.round(s * FPS));
-    const cancel = loadFrames(set, holds, (i, img) => {
+    const loader = loadFrames(set, holds, (i, img) => {
       frames[i] = img;
       loaded++;
-      if (loaded <= READY_AT + 1) onProgress(Math.min(1, loaded / READY_AT));
+      if (loaded <= READY_AT) onProgress(Math.min(1, loaded / READY_AT));
       dirty = true;
     });
 
@@ -83,6 +83,7 @@ export function Stage({onProgress}: Props) {
     let dirty = true;
     let lastKey = '';
     let lastPrefetchCenter = -1;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const cardE = [0, 0, 0];
     const heroEls = () => Array.from(heroRef.current?.querySelectorAll<HTMLElement>('[data-out]') ?? []);
     let heroNodes = heroEls();
@@ -176,31 +177,17 @@ export function Stage({onProgress}: Props) {
 
       if (!onScreen || !W) return;
 
-      const renderPlayhead = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? target : playhead;
+      const renderPlayhead = reducedMotion.matches ? target : playhead;
       const framePosition = clamp(renderPlayhead * FPS, 0, FRAME_COUNT - 1);
       const frameIndex = Math.floor(framePosition);
       const nextIndex = Math.min(FRAME_COUNT - 1, frameIndex + 1);
       const prefetchCenter = Math.round(target * FPS);
-      if (Math.abs(prefetchCenter - lastPrefetchCenter) >= 5) {
+      if (prefetchCenter !== 0 && (lastPrefetchCenter < 0 || Math.abs(prefetchCenter - lastPrefetchCenter) >= 5)) {
         lastPrefetchCenter = prefetchCenter;
         const head = prefetchCenter >= frameIndex ? 1 : -1;
-        const prefetchIndices = Array.from({length: 18}, (_, i) =>
-          clamp(prefetchCenter + head * (i + 1), 0, FRAME_COUNT - 1),
-        ).filter((index) => !frames[index]);
-        for (let start = 0; start < Math.min(prefetchIndices.length, 8); start += 4) {
-          void Promise.all(prefetchIndices.slice(start, start + 4).map(async (index) => {
-            const img = new Image();
-            img.decoding = 'async';
-            img.src = frameUrl(set, index);
-            try {
-              await img.decode();
-              if (!frames[index]) frames[index] = img;
-              dirty = true;
-            } catch {
-              // Keep rendering the nearest decoded frame during slow connections.
-            }
-          }));
-        }
+        loader.prioritize(Array.from({length: 9}, (_, i) =>
+          clamp(prefetchCenter + head * i, 0, FRAME_COUNT - 1),
+        ));
       }
       const key = `${framePosition.toFixed(2)}|${active}|${activeE.toFixed(4)}|${ok.toFixed(3)}|${u.toFixed(4)}`;
       if (!dirty && key === lastKey) return;
@@ -257,7 +244,7 @@ export function Stage({onProgress}: Props) {
     window.addEventListener('resize', onResize);
     return () => {
       off();
-      cancel();
+      loader.cancel();
       ro.disconnect();
       window.removeEventListener('resize', onResize);
     };

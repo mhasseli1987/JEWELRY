@@ -48,12 +48,10 @@ export function loadFrames(
 
   const worker = async () => {
     while (!cancelled && queue.length) {
+      // Removing before awaiting means each index can only be decoded once.
       const i = queue.shift()!;
-      const sourceIndex = i;
       try {
-        const src = frameUrl(set, sourceIndex);
-        const img = imagesBySource.get(src) ?? await loadOne(src);
-        imagesBySource.set(src, img);
+        const img = await loadOne(frameUrl(set, i));
         if (!cancelled) onFrame(i, img);
       } catch {
         // A missing frame is skipped; the renderer draws its nearest neighbour.
@@ -62,18 +60,27 @@ export function loadFrames(
   };
 
   const first = queue.shift()!;
-  const imagesBySource = new Map<string, HTMLImageElement>();
-  loadOne(frameUrl(set, 0))
+  loadOne(frameUrl(set, first))
     .then((img) => {
-      imagesBySource.set(frameUrl(set, 0), img);
       if (!cancelled) onFrame(first, img);
     })
     .catch(() => {})
     .finally(() => {
-      for (let k = 0; k < 6; k++) void worker();
+      for (let k = 0; k < 4; k++) void worker();
     });
 
-  return () => {
-    cancelled = true;
+  return {
+    prioritize(indices: number[]) {
+      // Promote only queued work; completed and in-flight frames stay deduplicated.
+      const promoted: number[] = [];
+      for (const index of indices) {
+        const position = queue.indexOf(index);
+        if (position >= 0) promoted.push(...queue.splice(position, 1));
+      }
+      queue.unshift(...promoted);
+    },
+    cancel() {
+      cancelled = true;
+    },
   };
 }
