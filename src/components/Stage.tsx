@@ -1,5 +1,5 @@
 import {useEffect, useRef} from 'react';
-import {DURATION, FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
+import {CLOSEUP_START, CLOSEUP_END, CLOSEUP_PRIORITY, closeupSample, DURATION, FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {CARDS, HERO_OUT, OUTRO_IN, REMAP, cardAmount, focalAt, holdAmount} from '../lib/timeline';
@@ -27,14 +27,16 @@ export function Stage({onProgress}: Props) {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d', {alpha: false})!;
     const frames: (HTMLImageElement | undefined)[] = new Array(FRAME_COUNT);
+    const inbetweens = new Map<number, HTMLImageElement>();
     let loaded = 0;
 
     const mobile = () => window.innerWidth < 768;
     const set: FrameSet = mobile() ? 'portfolio-mobile' : 'portfolio';
     // The hero frame, then every hold frame, so each landing is sharp first.
     const holds = [0, 2.2, 4.1, 6.1, DURATION].map((s) => Math.round(s * FPS));
-    const loader = loadFrames(set, holds, (i, img) => {
-      frames[i] = img;
+    const loader = loadFrames(set, [...holds, ...CLOSEUP_PRIORITY], (i, img) => {
+      if (Number.isInteger(i)) frames[i] = img;
+      else inbetweens.set(i, img);
       loaded++;
       if (loaded <= READY_AT) onProgress(Math.min(1, loaded / READY_AT));
       dirty = true;
@@ -56,6 +58,8 @@ export function Stage({onProgress}: Props) {
     };
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+
+    const getFrame = (i: number) => Number.isInteger(i) ? frames[i] : inbetweens.get(i);
 
     const nearest = (i: number) => {
       for (let d = 0; d < FRAME_COUNT; d++) {
@@ -189,11 +193,13 @@ export function Stage({onProgress}: Props) {
           clamp(prefetchCenter + head * i, 0, FRAME_COUNT - 1),
         ));
       }
-      const key = `${framePosition.toFixed(2)}|${active}|${activeE.toFixed(4)}|${ok.toFixed(3)}|${u.toFixed(4)}`;
+      const sharpCloseup = framePosition >= CLOSEUP_START - 1 && framePosition < CLOSEUP_END + 1;
+      const sample = sharpCloseup ? closeupSample(framePosition, (i) => Boolean(getFrame(i))) : undefined;
+      const key = `${sharpCloseup ? (sample ?? Math.round(framePosition)) : framePosition.toFixed(2)}|${active}|${activeE.toFixed(4)}|${ok.toFixed(3)}|${u.toFixed(4)}`;
       if (!dirty && key === lastKey) return;
       lastKey = key;
       dirty = false;
-      const img = nearest(frameIndex);
+      const img = sample === undefined ? nearest(sharpCloseup ? Math.round(framePosition) : frameIndex) : getFrame(sample);
       if (!img) return;
 
       // Region left for the film once a card is in.
@@ -223,7 +229,7 @@ export function Stage({onProgress}: Props) {
       draw(img, rx, ry, rw, rh, fx, fy, zoom);
       const next = frames[nextIndex];
       const blend = framePosition - frameIndex;
-      if (next && next !== img && blend > 0.02) {
+      if (!sharpCloseup && next && next !== img && blend > 0.02) {
         ctx.globalAlpha = blend;
         draw(next, rx, ry, rw, rh, fx, fy, zoom);
         ctx.globalAlpha = 1;

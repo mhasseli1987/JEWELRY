@@ -7,9 +7,35 @@ export const DURATION = (FRAME_COUNT - 1) / FPS;
 
 export type FrameSet = 'portfolio' | 'portfolio-mobile';
 
-/** Use the full-resolution source on phones too; the 720px source suits 2x displays. */
-export const frameUrl = (_set: FrameSet, i: number) =>
-  `${import.meta.env.BASE_URL}frames/portfolio_${String(i + 1).padStart(4, '0')}.webp?v=png251`;
+// The fast earring push-in moves too far for a dissolve between neighbours.
+export const CLOSEUP_START = 24;
+export const CLOSEUP_END = 34;
+const CLOSEUP_HALF = [24.5, 27.5, 28.5, 29.5, 30.5, 31.5, 32.5, 33.5];
+const CLOSEUP_EXTRA = new Set(CLOSEUP_HALF);
+export const CLOSEUP_PRIORITY = Array.from({length: CLOSEUP_END - CLOSEUP_START + 1},
+  (_, i) => CLOSEUP_START + i);
+
+const frameName = (index: number) => String(Math.floor(index) + 1).padStart(4, '0');
+
+export const frameUrl = (_set: FrameSet, i: number) => {
+  const root = `${import.meta.env.BASE_URL}frames/`;
+  if (i >= CLOSEUP_START && i <= CLOSEUP_END) {
+    return `${root}earring-closeup-v1/${frameName(i)}${Number.isInteger(i) ? '' : '-half'}.webp`;
+  }
+  return `${root}portfolio_${frameName(i)}.webp?v=png251`;
+};
+
+/** Draw one motion-compensated sample, never a dissolve, during the zoom. */
+export function closeupSample(position: number, has: (i: number) => boolean) {
+  const floor = Math.floor(position);
+  const local = [floor, floor + 1];
+  if (CLOSEUP_EXTRA.has(floor + 0.5)) local.push(floor + 0.5);
+  let nearest: number | undefined;
+  for (const i of local) {
+    if (has(i) && (nearest === undefined || Math.abs(i - position) < Math.abs(nearest - position))) nearest = i;
+  }
+  return nearest;
+}
 
 function loadOrder(count: number, priority: number[]): number[] {
   const seen = new Set<number>();
@@ -24,6 +50,7 @@ function loadOrder(count: number, priority: number[]): number[] {
     for (let i = 0; i < count; i += stride) push(i);
   }
   push(count - 1);
+  CLOSEUP_HALF.forEach(push);
   return order;
 }
 
@@ -73,7 +100,8 @@ export function loadFrames(
     prioritize(indices: number[]) {
       // Promote only queued work; completed and in-flight frames stay deduplicated.
       const promoted: number[] = [];
-      for (const index of indices) {
+      const targets = indices.flatMap(i => CLOSEUP_EXTRA.has(i + 0.5) ? [i, i + 0.5] : [i]);
+      for (const index of targets) {
         const position = queue.indexOf(index);
         if (position >= 0) promoted.push(...queue.splice(position, 1));
       }
