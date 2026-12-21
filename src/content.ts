@@ -2,15 +2,15 @@
 
 export const brand = {
   name: 'ENZO.DEV',
-  collection: 'Selected work',
+  collection: 'The collection',
   tagline: 'Independent web developer',
 };
 
-export const nav = ['About', 'Approach', 'Connect'];
+export const nav = ['Film', 'Collection', 'Connect'];
 
 export const hero = {
-  headline: [[{t: 'Thoughtful', i: true}], [{t: 'Digital'}], [{t: 'Experiences.'}]],
-  line: 'Mohammad Hasseli — independent web developer creating thoughtful digital experiences.',
+  headline: [[{t: 'Jewelry,'}], [{t: 'in motion.', i: true}]],
+  line: 'Three pieces, revealed in light and movement.',
 };
 
 export type Product = {
@@ -30,60 +30,60 @@ export const products: Product[] = [
   {
     id: 'web-development',
     index: '01',
-    eyebrow: 'What I do',
-    name: ['Web', 'Development'],
-    material: 'Design-led websites and web experiences',
-    description: 'I build considered, responsive websites that bring a clear idea to life through thoughtful design and smooth interactions.',
+    eyebrow: 'The first study',
+    name: ['The', 'Earrings'],
+    material: 'A study in light',
+    description: 'A cascade of light frames the face, coming into focus as the silhouette turns.',
     image: media('earrings.webp'),
     href: 'https://mhasseli1987.github.io/enzo-dev/',
     specs: [
-      ['Focus', 'Web experiences'],
-      ['Approach', 'Detail-led'],
-      ['Delivery', 'Responsive'],
+      ['Piece', 'Earrings'],
+      ['Study', 'Light'],
+      ['Chapter', 'I'],
     ],
   },
   {
     id: 'design-approach',
     index: '02',
-    eyebrow: 'How I work',
-    name: ['Design', 'Approach'],
-    material: 'Clarity first. Craft in every detail.',
-    description: 'From the first visual direction to the final interaction, I focus on coherence, usability and the small details that make a site feel complete.',
+    eyebrow: 'The second study',
+    name: ['The', 'Pendant'],
+    material: 'A study in form',
+    description: 'A single point of color draws the eye. A closer look reveals the detail around it.',
     image: media('pendant.webp'),
     href: 'https://github.com/mhasseli1987',
     specs: [
-      ['Design', 'Intentional'],
-      ['Experience', 'User-focused'],
-      ['Motion', 'Purposeful'],
+      ['Piece', 'Pendant'],
+      ['Study', 'Form'],
+      ['Chapter', 'II'],
     ],
   },
   {
     id: 'portfolio-links',
     index: '03',
-    eyebrow: 'Find me online',
-    name: ['Let’s', 'Connect'],
-    material: 'GitHub · LinkedIn · ENZO.DEV',
-    description: 'Explore my work, find me on GitHub and LinkedIn, or visit my portfolio to see more of what I do.',
+    eyebrow: 'The third study',
+    name: ['The', 'Ring'],
+    material: 'A study in color',
+    description: 'An electric blue-green center stone catches the last of the light.',
     image: media('ring.webp'),
     href: 'https://www.linkedin.com/in/mohammad-hasseli-59a624362/',
     specs: [
-      ['Portfolio', 'ENZO.DEV'],
-      ['Code', 'GitHub'],
-      ['Profile', 'LinkedIn'],
+      ['Piece', 'Ring'],
+      ['Study', 'Color'],
+      ['Chapter', 'III'],
     ],
   },
 ];
 
 export const outro = {
-  line1: 'Mohammad',
-  line2: ['Hasseli', ' — ENZO.DEV'],
+  line1: 'The art of',
+  line2: ['adornment.', ''],
 };
 
 export const closing = {
-  eyebrow: 'Selected work · ENZO.DEV',
-  title: ['Mohammad', 'Hasseli'],
-  body: 'I create thoughtful websites that pair a clear visual direction with responsive development and fluid, purposeful motion.',
-  setNote: 'Explore my work',
+  eyebrow: 'The atelier · ENZO.DEV',
+  title: ['The', 'Collection'],
+  body: 'Three studies in light, form and color. A fine jewelry storefront concept designed and built by Mohammad Hasseli.',
+  setNote: 'Design inquiries',
 };
 
 export const footer = {

@@ -257,9 +257,9 @@ export function Stage({onProgress}: Props) {
   }, [onProgress]);
 
   return (
-    <section ref={root} id="film" aria-label="ENZO.DEV portfolio film" className="relative h-[1000svh] max-md:h-[850svh]">
+    <section ref={root} id="film" aria-label="ENZO.DEV jewelry film" className="relative h-[1000svh] max-md:h-[850svh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
+        <canvas ref={canvasRef} data-glisse-backdrop="" className="absolute inset-0 h-full w-full" aria-hidden />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/10" />
         {/* Lens falloff + a floor of shadow for the type */}
         <div
