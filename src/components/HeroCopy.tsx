@@ -1,3 +1,4 @@
+import {Glass} from 'glisse';
 import {type Ref} from 'react';
 import {hero, maker} from '../content';
 
@@ -20,7 +21,11 @@ export function HeroCopy({ref}: {ref?: Ref<HTMLDivElement>}) {
           {maker.name}<br /><span className="text-white/75">View portfolio ↗</span>
         </a>
       </div>
-      <a data-out href="#set" aria-label="Explore Mohammad Hasseli’s work" className="pointer-events-auto absolute right-6 bottom-[10vh] z-10 inline-flex size-12 items-center justify-center rounded-full border border-white/35 bg-black/35 text-xl text-white backdrop-blur-md transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paraiba md:right-10">↓</a>
+      <a data-out href="#set" aria-label="Explore Mohammad Hasseli’s work" className="glisse-link pointer-events-auto absolute right-6 bottom-[10vh] z-10 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paraiba md:right-10" data-theme="dark">
+        <Glass variant="clear" interactive tint="#133b38" className="glisse-contact flex size-12 items-center justify-center rounded-full text-xl">
+          <span aria-hidden>↓</span>
+        </Glass>
+      </a>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import {Glass} from 'glisse';
 import {type Ref} from 'react';
 import {brand, products, type Product} from '../content';
 
@@ -15,11 +16,13 @@ export function ProductCard({product, side, ref}: Props) {
       ref={ref}
       aria-label={product.name.join(' ')}
       style={{visibility: 'hidden'}}
-      className={`glass-card absolute z-30 flex flex-col overflow-y-auto text-bone will-change-transform
-        max-md:inset-x-4 max-md:bottom-4 max-md:max-h-[66svh] max-md:rounded-2xl max-md:px-5 max-md:pt-5 max-md:pb-5
-        md:inset-y-0 md:w-[clamp(360px,34vw,520px)] md:px-8 md:pt-28 md:pb-8
+      data-theme="dark"
+      className={`glisse-product absolute z-30 flex flex-col overflow-y-auto text-bone will-change-transform
+        max-md:inset-x-4 max-md:bottom-4 max-md:max-h-[66svh] max-md:rounded-3xl max-md:px-5 max-md:pt-5 max-md:pb-5
+        md:inset-y-0 md:rounded-3xl md:w-[clamp(360px,34vw,520px)] md:px-8 md:pt-28 md:pb-8
         ${side === 'left' ? 'md:left-0' : 'md:right-0'}`}
     >
+      <Glass variant="regular" tint="#112824" aria-hidden className="glisse-product-surface pointer-events-none absolute inset-0 rounded-[inherit]" />
       <div data-k className="label flex items-center justify-between text-bone/65">
         <span>
           {product.index} <span className="text-bone/45">/ 0{products.length}</span>
