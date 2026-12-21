@@ -3,7 +3,7 @@ import {brand, maker, nav} from '../content';
 
 const navItems = nav.map((label) => ({
   label,
-  href: label === 'About' ? '#film' : label === 'Approach' ? '#set' : '#contact',
+  href: label === 'Film' ? '#film' : label === 'Collection' ? '#set' : '#contact',
 }));
 
 export function Nav() {
@@ -24,7 +24,7 @@ export function Nav() {
         </nav>
 
         <a href="#contact" className="glisse-link justify-self-end rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paraiba">
-          <Glass variant="clear" interactive tint="#133b38" className="glisse-contact label inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium">
+          <Glass variant="clear" interactive tint="#41362b" className="glisse-contact luxe-button label">
             Let’s talk <span aria-hidden>↗</span>
           </Glass>
         </a>
